@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUNGO! Messenger</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',Arial,sans-serif;background:#f0f4f8;height:100vh;overflow:hidden;}
+.pg{display:none;width:100%;height:100vh;flex-direction:column;}
+.pg.show{display:flex;}
+#pgAuth{background:linear-gradient(160deg,#d0eefe,#e8f6ff,#c8eafe);align-items:center;justify-content:center;padding:24px;overflow-y:auto;}
+.acard{background:white;border-radius:26px;padding:36px 32px 32px;width:100%;max-width:390px;box-shadow:0 8px 40px rgba(41,182,246,0.15);}
+.lw{display:flex;flex-direction:column;align-items:center;margin-bottom:24px;gap:6px;}
+.lcirc{width:70px;height:70px;background:linear-gradient(135deg,#4fc3f7,#0288d1);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(41,182,246,0.4);margin-bottom:4px;}
+.lcirc svg{width:38px;height:38px;}
+.ln{font-size:22px;font-weight:800;color:#0288d1;}
+.ls{font-size:10px;font-weight:700;color:#4fc3f7;letter-spacing:3px;text-transform:uppercase;margin-top:-4px;}
+.tabbar{display:flex;background:#f0f6fb;border-radius:14px;padding:4px;margin-bottom:22px;}
+.atab{flex:1;padding:9px;border-radius:11px;border:none;background:transparent;font-family:'Nunito',Arial,sans-serif;font-size:14px;font-weight:800;color:#90a4ae;cursor:pointer;transition:all 0.2s;}
+.atab.on{background:white;color:#0288d1;box-shadow:0 2px 10px rgba(41,182,246,0.18);}
+.scr{display:none;flex-direction:column;gap:13px;}
+.scr.show{display:flex;}
+.fl{display:flex;flex-direction:column;gap:5px;}
+.flb{font-size:11px;font-weight:800;color:#90a4ae;text-transform:uppercase;letter-spacing:1.2px;}
+.iw{position:relative;display:flex;align-items:center;}
+.ico{position:absolute;left:12px;color:#b0bec5;font-size:13px;pointer-events:none;}
+.inp{width:100%;padding:11px 14px 11px 36px;border-radius:13px;border:1.5px solid rgba(41,182,246,0.2);background:#f4f9fd;font-family:'Nunito',Arial,sans-serif;font-size:15px;font-weight:700;color:#1a2940;outline:none;transition:border 0.2s,box-shadow 0.2s,background 0.2s;}
+.inp:focus{border-color:#29b6f6;box-shadow:0 0 0 3px rgba(41,182,246,0.12);background:white;}
+.inp::placeholder{color:#c5d5e0;font-weight:600;}
+.inp.bad{border-color:#ef9a9a;background:#fff5f5;}
+.ptog{position:absolute;right:12px;background:none;border:none;cursor:pointer;color:#b0bec5;font-size:12px;font-family:'Nunito',Arial,sans-serif;font-weight:700;}
+.nrow{display:flex;gap:10px;}
+.nrow .fl{flex:1;}
+.em{font-size:11px;font-weight:700;color:#e53935;padding-left:4px;display:none;margin-top:-6px;}
+.em.show{display:block;}
+.btnmain{width:100%;padding:13px;border-radius:15px;border:none;background:linear-gradient(135deg,#4fc3f7,#0288d1);color:white;font-family:'Nunito',Arial,sans-serif;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 20px rgba(41,182,246,0.38);transition:transform 0.15s;margin-top:4px;}
+.btnmain:hover{transform:translateY(-1px);}
+.btnmain:active{transform:scale(0.98);}
+.hint{text-align:center;font-size:12px;color:#90a4ae;font-weight:700;}
+.hint span{color:#0288d1;cursor:pointer;}
+#pgMain{background:#f0f4f8;}
+.hdr{background:linear-gradient(135deg,#4fc3f7,#0288d1);padding:14px 16px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(41,182,246,0.3);flex-shrink:0;}
+.hdrttl{font-size:18px;font-weight:800;color:white;flex:1;}
+.hdrbtn{width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.2);color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.avs{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.3);color:white;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid rgba(255,255,255,0.5);flex-shrink:0;}
+.tbc{display:none;flex:1;overflow-y:auto;flex-direction:column;}
+.tbc.show{display:flex;}
+.navbar{background:white;display:flex;border-top:1px solid #e8f0f8;flex-shrink:0;box-shadow:0 -2px 10px rgba(0,0,0,0.06);}
+.nbi{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:transparent;font-family:'Nunito',Arial,sans-serif;font-size:10px;font-weight:800;color:#90a4ae;}
+.nbi.on{color:#0288d1;}
+.nbi .ni{font-size:20px;line-height:1;}
+.sbar{padding:12px 16px;background:white;border-bottom:1px solid #f0f4f8;flex-shrink:0;}
+.siw{position:relative;}
+.siw .sico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#b0bec5;}
+.sinp{width:100%;padding:10px 14px 10px 34px;border-radius:12px;border:1.5px solid #e8f0f8;background:#f4f9fd;font-family:'Nunito',Arial,sans-serif;font-size:14px;font-weight:600;color:#1a2940;outline:none;}
+.sinp:focus{border-color:#29b6f6;background:white;}
+.sinp::placeholder{color:#c5d5e0;}
+.clist{flex:1;overflow-y:auto;}
+.ci{display:flex;align-items:center;padding:12px 16px;gap:12px;cursor:pointer;border-bottom:1px solid #f0f4f8;background:white;transition:background 0.15s;}
+.ci:hover{background:#f4f9fd;}
+.cavw{position:relative;flex-shrink:0;}
+.cav{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;}
+.ondot{width:12px;height:12px;background:#4caf50;border-radius:50%;border:2px solid white;position:absolute;bottom:0;right:0;}
+.cinfo{flex:1;min-width:0;}
+.cname{font-size:15px;font-weight:800;color:#1a2940;margin-bottom:2px;}
+.clast{font-size:13px;color:#90a4ae;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#pgChat{background:#e8f4fd;}
+.chdr{background:linear-gradient(135deg,#4fc3f7,#0288d1);padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(41,182,246,0.3);flex-shrink:0;}
+.cbk{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,0.2);color:white;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.chdri{flex:1;}
+.chdrn{font-size:16px;font-weight:800;color:white;}
+.chdrs{font-size:12px;color:rgba(255,255,255,0.75);font-weight:600;}
+.msgarea{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:75%;display:flex;flex-direction:column;gap:2px;}
+.msg.out{align-self:flex-end;align-items:flex-end;}
+.msg.inc{align-self:flex-start;align-items:flex-start;}
+.mbub{padding:10px 14px;border-radius:18px;font-size:14px;font-weight:600;line-height:1.5;word-break:break-word;}
+.msg.out .mbub{background:linear-gradient(135deg,#4fc3f7,#0288d1);color:white;border-bottom-right-radius:4px;}
+.msg.inc .mbub{background:white;color:#1a2940;border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+.mtime{font-size:10px;color:#90a4ae;font-weight:700;padding:0 4px;}
+.minpbar{background:white;padding:10px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #e8f0f8;flex-shrink:0;}
+.minp{flex:1;padding:10px 14px;border-radius:22px;border:1.5px solid #e8f0f8;background:#f4f9fd;font-family:'Nunito',Arial,sans-serif;font-size:14px;font-weight:600;color:#1a2940;outline:none;}
+.minp:focus{border-color:#29b6f6;background:white;}
+.sbtn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,#4fc3f7,#0288d1);color:white;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(41,182,246,0.4);}
+.sbtn:active{transform:scale(0.9);}
+.srchpage{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.srchtop{padding:16px;background:white;border-bottom:1px solid #f0f4f8;flex-shrink:0;}
+.srchtitle{font-size:18px;font-weight:800;color:#1a2940;margin-bottom:12px;}
+.srchlist{flex:1;overflow-y:auto;}
+.ui{display:flex;align-items:center;padding:12px 16px;gap:12px;border-bottom:1px solid #f0f4f8;background:white;}
+.uinfo{flex:1;}
+.uname{font-size:15px;font-weight:800;color:#1a2940;}
+.uun{font-size:13px;color:#0288d1;font-weight:700;}
+.ust{font-size:12px;color:#90a4ae;font-weight:600;}
+.wbtn{padding:7px 14px;border-radius:20px;border:none;background:#e1f5fe;color:#0288d1;font-family:'Nunito',Arial,sans-serif;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;}
+.profpage{flex:1;overflow-y:auto;}
+.profhdr{background:linear-gradient(135deg,#4fc3f7,#0288d1);padding:40px 24px 30px;text-align:center;}
+.profbigav{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,0.3);color:white;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.5);}
+.profn{font-size:22px;font-weight:800;color:white;}
+.profun{font-size:14px;color:rgba(255,255,255,0.75);font-weight:700;margin-top:4px;}
+.profbody{padding:20px 16px;display:flex;flex-direction:column;gap:12px;}
+.profcard{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.profrow{display:flex;align-items:center;padding:14px 16px;gap:14px;border-bottom:1px solid #f0f4f8;}
+.profrow:last-child{border-bottom:none;}
+.prico{font-size:20px;width:24px;text-align:center;}
+.prinfo{flex:1;}
+.prlbl{font-size:11px;font-weight:700;color:#90a4ae;text-transform:uppercase;letter-spacing:1px;}
+.prval{font-size:15px;font-weight:700;color:#1a2940;}
+.btnout{width:100%;padding:13px;border-radius:15px;border:none;background:#fff0f0;color:#e53935;font-family:'Nunito',Arial,sans-serif;font-size:15px;font-weight:800;cursor:pointer;}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px;text-align:center;color:#90a4ae;}
+.empty .ei{font-size:48px;}
+.empty p{font-size:15px;font-weight:700;}
+.empty small{font-size:13px;font-weight:600;}
+.toast{position:fixed;bottom:-70px;left:50%;transform:translateX(-50%);background:#1a2940;color:white;padding:10px 22px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;transition:bottom 0.3s ease;z-index:9999;pointer-events:none;font-family:'Nunito',Arial,sans-serif;}
+.toast.show{bottom:80px;}
+.odot{display:inline-block;width:8px;height:8px;background:#4caf50;border-radius:50%;margin-right:4px;vertical-align:middle;}
+.loading{text-align:center;padding:40px;color:#90a4ae;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div id="pgAuth" class="pg show">
+  <div class="acard">
+    <div class="lw">
+      <div class="lcirc">
+        <svg viewBox="0 0 44 44" fill="none">
+          <path d="M9 22L20 15L33 11L29 24L22 31L15 27L9 22Z" fill="white" opacity="0.92"/>
+          <path d="M20 15L22 31" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 22L22 31" stroke="rgba(255,255,255,0.3)" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="ln">FUNGO!</div>
+      <div class="ls">Messenger</div>
+    </div>
+    <div class="tabbar">
+      <button class="atab on" id="tabA" onclick="swTab('login')">Войти</button>
+      <button class="atab" id="tabB" onclick="swTab('reg')">Регистрация</button>
+    </div>
+    <div class="scr show" id="scrLogin">
+      <div class="fl">
+        <span class="flb">Имя пользователя</span>
+        <div class="iw"><span class="ico">@</span>
+          <input class="inp" type="text" id="lUser" placeholder="ваш_никнейм">
+        </div>
+        <span class="em" id="lUErr">Введите имя пользователя</span>
+      </div>
+      <div class="fl">
+        <span class="flb">Пароль</span>
+        <div class="iw"><span class="ico" style="font-size:11px;letter-spacing:2px;">...</span>
+          <input class="inp" type="password" id="lPass" placeholder="Ваш пароль">
+          <button class="ptog" onclick="togP('lPass',this)" type="button">Показать</button>
+        </div>
+        <span class="em" id="lPErr">Введите пароль</span>
+      </div>
+      <button class="btnmain" id="btnLogin" onclick="doLogin()">Войти в Fungo!</button>
+      <div class="hint">Нет аккаунта? <span onclick="swTab('reg')">Зарегистрироваться</span></div>
+    </div>
+    <div class="scr" id="scrReg">
+      <div class="nrow">
+        <div class="fl"><span class="flb">Имя</span>
+          <div class="iw"><span class="ico">&#128100;</span>
+            <input class="inp" type="text" id="rName" placeholder="Алексей">
+          </div>
+        </div>
+        <div class="fl"><span class="flb">Фамилия</span>
+          <div class="iw"><span class="ico">&#128100;</span>
+            <input class="inp" type="text" id="rLast" placeholder="Иванов">
+          </div>
+        </div>
+      </div>
+      <div class="fl">
+        <span class="flb">Имя пользователя</span>
+        <div class="iw"><span class="ico">@</span>
+          <input class="inp" type="text" id="rUser" placeholder="уникальный_никнейм">
+        </div>
+        <span class="em" id="rUErr">Придумайте имя пользователя</span>
+      </div>
+      <div class="fl">
+        <span class="flb">Пароль</span>
+        <div class="iw"><span class="ico" style="font-size:11px;letter-spacing:2px;">...</span>
+          <input class="inp" type="password" id="rPass" placeholder="Минимум 6 символов">
+          <button class="ptog" onclick="togP('rPass',this)" type="button">Показать</button>
+        </div>
+        <span class="em" id="rPErr">Пароль минимум 6 символов</span>
+      </div>
+      <div class="fl">
+        <span class="flb">Повторите пароль</span>
+        <div class="iw"><span class="ico" style="font-size:11px;letter-spacing:2px;">...</span>
+          <input class="inp" type="password" id="rPass2" placeholder="Ещё раз пароль">
+          <button class="ptog" onclick="togP('rPass2',this)" type="button">Показать</button>
+        </div>
+        <span class="em" id="rP2Err">Пароли не совпадают</span>
+      </div>
+      <button class="btnmain" id="btnReg" onclick="doReg()">Создать аккаунт</button>
+      <div class="hint">Уже есть аккаунт? <span onclick="swTab('login')">Войти</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="pgMain" class="pg">
+  <div class="hdr">
+    <div class="hdrttl">FUNGO!</div>
+    <button class="hdrbtn" onclick="goTab('search')">&#128269;</button>
+    <div class="avs" id="hdAv" onclick="goTab('profile')">А</div>
+  </div>
+  <div class="tbc show" id="tbChats">
+    <div class="sbar"><div class="siw">
+      <span class="sico">&#128269;</span>
+      <input class="sinp" type="text" placeholder="Поиск по чатам..." oninput="filterChats(this.value)">
+    </div></div>
+    <div class="clist" id="chatList"><div class="loading">Загрузка...</div></div>
+  </div>
+  <div class="tbc" id="tbSearch">
+    <div class="srchpage">
+      <div class="srchtop">
+        <div class="srchtitle">&#128269; Найти людей</div>
+        <div class="siw">
+          <span class="sico">&#128269;</span>
+          <input class="sinp" type="text" placeholder="Имя или @никнейм..." oninput="doSearch(this.value)">
+        </div>
+      </div>
+      <div class="srchlist" id="srchList"></div>
+    </div>
+  </div>
+  <div class="tbc" id="tbProfile">
+    <div class="profpage" id="profContent"></div>
+  </div>
+  <div class="navbar">
+    <button class="nbi on" id="nChats" onclick="goTab('chats')"><span class="ni">&#128172;</span>Чаты</button>
+    <button class="nbi" id="nSearch" onclick="goTab('search')"><span class="ni">&#128269;</span>Поиск</button>
+    <button class="nbi" id="nProfile" onclick="goTab('profile')"><span class="ni">&#128100;</span>Профиль</button>
+  </div>
+</div>
+
+<div id="pgChat" class="pg">
+  <div class="chdr">
+    <button class="cbk" onclick="closeChat()">&#8592;</button>
+    <div class="avs" id="chAv" style="border:2px solid rgba(255,255,255,0.5);">А</div>
+    <div class="chdri">
+      <div class="chdrn" id="chName">-</div>
+      <div class="chdrs" id="chStat">-</div>
+    </div>
+  </div>
+  <div class="msgarea" id="msgArea"></div>
+  <div class="minpbar">
+    <input class="minp" type="text" id="msgInp" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="sbtn" onclick="sendMsg()">&#10148;</button>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+var me = null;
+var openChatId = null;
+var msgListenerRef = null;
+var db = null;
+var COLORS = ['#0288d1','#7b1fa2','#388e3c','#f57c00','#c62828','#00838f','#6d4c41','#558b2f'];
+
+function clr(s){ var n=0; for(var i=0;i<s.length;i++) n+=s.charCodeAt(i); return COLORS[n%COLORS.length]; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function nowT(){ var d=new Date(); return d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
+function getChatId(a,b){ return a<b ? a+'__'+b : b+'__'+a; }
+
+function toast(t){
+  var el=document.getElementById('toastEl');
+  el.textContent=t; el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');},2400);
+}
+
+function showErr(id,eid){
+  document.getElementById(id).classList.add('bad');
+  document.getElementById(eid).classList.add('show');
+  document.getElementById(id).focus();
+}
+
+function clearErrs(){
+  document.querySelectorAll('.em').forEach(function(e){e.classList.remove('show');});
+  document.querySelectorAll('.inp').forEach(function(e){e.classList.remove('bad');});
+}
+
+// AUTH UI
+function swTab(t){
+  var isL=t==='login';
+  document.getElementById('tabA').className='atab'+(isL?' on':'');
+  document.getElementById('tabB').className='atab'+(!isL?' on':'');
+  document.getElementById('scrLogin').className='scr'+(isL?' show':'');
+  document.getElementById('scrReg').className='scr'+(!isL?' show':'');
+  clearErrs();
+}
+
+function togP(id,btn){
+  var el=document.getElementById(id);
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='password'?'Показать':'Скрыть';
+}
+
+function setBtn(id, text, disabled){
+  var b=document.getElementById(id);
+  b.textContent=text; b.disabled=disabled;
+  b.style.opacity=disabled?'0.6':'1';
+}
+
+function doLogin(){
+  if(!db){toast('Подождите, идёт загрузка...');return;}
+  clearErrs();
+  var u=document.getElementById('lUser').value.trim().toLowerCase();
+  var p=document.getElementById('lPass').value;
+  if(!u){showErr('lUser','lUErr');return;}
+  if(!p){showErr('lPass','lPErr');return;}
+  setBtn('btnLogin','Входим...',true);
+  db.ref('users/'+u).once('value').then(function(snap){
+    setBtn('btnLogin','Войти в Fungo!',false);
+    if(!snap.exists()){toast('Пользователь не найден');document.getElementById('lUser').classList.add('bad');return;}
+    var data=snap.val();
+    if(data.pass!==p){toast('Неверный пароль');document.getElementById('lPass').classList.add('bad');return;}
+    me=data; me.user=u;
+    setOnline(true);
+    openMain();
+  }).catch(function(e){
+    setBtn('btnLogin','Войти в Fungo!',false);
+    toast('Ошибка соединения: '+e.message);
+  });
+}
+
+function doReg(){
+  if(!db){toast('Подождите, идёт загрузка...');return;}
+  clearErrs();
+  var name=document.getElementById('rName').value.trim();
+  var last=document.getElementById('rLast').value.trim();
+  var u=document.getElementById('rUser').value.trim().toLowerCase();
+  var p=document.getElementById('rPass').value;
+  var p2=document.getElementById('rPass2').value;
+  if(!u){showErr('rUser','rUErr');return;}
+  if(p.length<6){showErr('rPass','rPErr');return;}
+  if(p!==p2){showErr('rPass2','rP2Err');return;}
+  setBtn('btnReg','Создаём...',true);
+  db.ref('users/'+u).once('value').then(function(snap){
+    if(snap.exists()){
+      setBtn('btnReg','Создать аккаунт',false);
+      toast('Это имя уже занято');
+      document.getElementById('rUser').classList.add('bad');
+      return;
+    }
+    var dn=(name||'Пользователь')+(last?' '+last:'');
+    var ud={name:dn,user:u,pass:p,color:clr(dn),online:false};
+    return db.ref('users/'+u).set(ud).then(function(){
+      me=ud; me.user=u;
+      setOnline(true);
+      setBtn('btnReg','Создать аккаунт',false);
+      toast('Аккаунт создан!');
+      openMain();
+    });
+  }).catch(function(e){
+    setBtn('btnReg','Создать аккаунт',false);
+    toast('Ошибка: '+e.message);
+  });
+}
+
+function setOnline(status){
+  if(!me||!db) return;
+  db.ref('users/'+me.user).update({online:status});
+  if(status){
+    db.ref('users/'+me.user+'/online').onDisconnect().set(false);
+  }
+}
+
+function openMain(){
+  document.getElementById('pgAuth').className='pg';
+  document.getElementById('pgMain').className='pg show';
+  var av=document.getElementById('hdAv');
+  av.textContent=me.name.charAt(0).toUpperCase();
+  av.style.background=me.color||'#0288d1';
+  listenUsers();
+  renderProfile();
+  renderSearch('');
+  goTab('chats');
+}
+
+function goTab(t){
+  ['chats','search','profile'].forEach(function(n){
+    var cap=n.charAt(0).toUpperCase()+n.slice(1);
+    document.getElementById('tb'+cap).className='tbc'+(n===t?' show':'');
+    document.getElementById('n'+cap).className='nbi'+(n===t?' on':'');
+  });
+}
+
+function listenUsers(){
+  db.ref('users').on('value',function(snap){
+    buildChatList(snap.val(),'');
+  });
+}
+
+function buildChatList(usersData,filter){
+  var list=document.getElementById('chatList');
+  if(!usersData){
+    list.innerHTML='<div class="empty"><div class="ei">&#128172;</div><p>Пока никого нет</p><small>Зарегистрируйся с другого устройства</small></div>';
+    return;
+  }
+  var f=(filter||'').toLowerCase();
+  var html=''; var found=0;
+  Object.keys(usersData).forEach(function(k){
+    if(k===me.user) return;
+    var u=usersData[k];
+    if(f&&(u.name||'').toLowerCase().indexOf(f)<0&&k.toLowerCase().indexOf(f)<0) return;
+    var c=u.color||clr(u.name||k);
+    var L=(u.name||k).charAt(0).toUpperCase();
+    html+='<div class="ci" onclick="openChat(\''+k+'\')">'+
+      '<div class="cavw"><div class="cav" style="background:'+c+'">'+L+'</div>'+(u.online?'<div class="ondot"></div>':'')+'</div>'+
+      '<div class="cinfo"><div class="cname">'+esc(u.name||k)+'</div>'+
+      '<div class="clast">'+(u.online?'<span class="odot"></span>В сети':'Не в сети')+'</div></div>'+
+      '</div>';
+    found++;
+  });
+  if(!found) html='<div class="empty"><div class="ei">&#128172;</div><p>Никого не найдено</p><small>Зарегистрируйся с другого устройства</small></div>';
+  list.innerHTML=html;
+}
+
+function filterChats(v){
+  db.ref('users').once('value').then(function(snap){buildChatList(snap.val(),v);});
+}
+
+function openChat(uid){
+  openChatId=uid;
+  db.ref('users/'+uid).once('value').then(function(snap){
+    var u=snap.val()||{name:uid,color:'#0288d1'};
+    var c=u.color||clr(u.name||uid);
+    document.getElementById('chAv').textContent=(u.name||uid).charAt(0).toUpperCase();
+    document.getElementById('chAv').style.background=c;
+    document.getElementById('chName').textContent=u.name||uid;
+    document.getElementById('chStat').textContent=u.online?'В сети':'Не в сети';
+    document.getElementById('pgMain').className='pg';
+    document.getElementById('pgChat').className='pg show';
+    if(msgListenerRef) msgListenerRef.off('value');
+    var chatId=getChatId(me.user,uid);
+    msgListenerRef=db.ref('chats/'+chatId+'/messages');
+    msgListenerRef.on('value',function(snap){renderMsgs(snap.val());});
+  });
+}
+
+function closeChat(){
+  if(msgListenerRef){msgListenerRef.off('value');msgListenerRef=null;}
+  document.getElementById('pgChat').className='pg';
+  document.getElementById('pgMain').className='pg show';
+  openChatId=null;
+}
+
+function renderMsgs(msgsData){
+  var area=document.getElementById('msgArea');
+  if(!msgsData){
+    area.innerHTML='<div class="empty"><div class="ei">&#9992;</div><p>Начните общение!</p><small>Напишите первое сообщение</small></div>';
+    return;
+  }
+  var keys=Object.keys(msgsData).sort();
+  var html='';
+  keys.forEach(function(k){
+    var m=msgsData[k];
+    var out=m.from===me.user;
+    html+='<div class="msg '+(out?'out':'inc')+'">'+
+      '<div class="mbub">'+esc(m.text)+'</div>'+
+      '<div class="mtime">'+m.time+'</div></div>';
+  });
+  area.innerHTML=html;
+  area.scrollTop=area.scrollHeight;
+}
+
+function sendMsg(){
+  var inp=document.getElementById('msgInp');
+  var t=inp.value.trim();
+  if(!t||!openChatId||!db) return;
+  inp.value='';
+  var chatId=getChatId(me.user,openChatId);
+  db.ref('chats/'+chatId+'/messages').push({from:me.user,text:t,time:nowT()});
+}
+
+function renderSearch(q){
+  if(!db) return;
+  var list=document.getElementById('srchList');
+  list.innerHTML='<div class="loading">Загрузка...</div>';
+  db.ref('users').once('value').then(function(snap){
+    var usersData=snap.val();
+    if(!usersData){list.innerHTML='<div class="empty"><div class="ei">&#128269;</div><p>Нет пользователей</p></div>';return;}
+    var f=(q||'').toLowerCase().trim();
+    var html=''; var found=0;
+    Object.keys(usersData).forEach(function(k){
+      if(k===me.user) return;
+      var u=usersData[k];
+      if(f&&(u.name||'').toLowerCase().indexOf(f)<0&&k.toLowerCase().indexOf(f)<0) return;
+      var c=u.color||clr(u.name||k);
+      var L=(u.name||k).charAt(0).toUpperCase();
+      html+='<div class="ui">'+
+        '<div class="cav" style="background:'+c+';width:46px;height:46px;font-size:18px;flex-shrink:0;">'+L+'</div>'+
+        '<div class="uinfo"><div class="uname">'+esc(u.name||k)+'</div>'+
+        '<div class="uun">@'+esc(k)+'</div>'+
+        '<div class="ust">'+(u.online?'<span class="odot"></span>В сети':'Не в сети')+'</div></div>'+
+        '<button class="wbtn" onclick="startChat(\''+k+'\')">Написать</button></div>';
+      found++;
+    });
+    if(!found) html='<div class="empty"><div class="ei">&#128269;</div><p>'+(f?'Никого не найдено':'Введите никнейм')+'</p></div>';
+    list.innerHTML=html;
+  });
+}
+
+function doSearch(v){ renderSearch(v); }
+
+function startChat(uid){
+  goTab('chats');
+  setTimeout(function(){openChat(uid);},80);
+}
+
+function renderProfile(){
+  if(!me) return;
+  document.getElementById('profContent').innerHTML=
+    '<div class="profhdr">'+
+    '<div class="profbigav">'+me.name.charAt(0).toUpperCase()+'</div>'+
+    '<div class="profn">'+esc(me.name)+'</div>'+
+    '<div class="profun">@'+esc(me.user)+'</div></div>'+
+    '<div class="profbody"><div class="profcard">'+
+    '<div class="profrow"><span class="prico">&#128100;</span><div class="prinfo"><div class="prlbl">Имя</div><div class="prval">'+esc(me.name)+'</div></div></div>'+
+    '<div class="profrow"><span class="prico">@</span><div class="prinfo"><div class="prlbl">Никнейм</div><div class="prval">@'+esc(me.user)+'</div></div></div>'+
+    '<div class="profrow"><span class="prico">&#127760;</span><div class="prinfo"><div class="prlbl">Сеть</div><div class="prval" style="color:#4caf50;">&#128994; Firebase подключён</div></div></div>'+
+    '</div><button class="btnout" onclick="doLogout()">Выйти из аккаунта</button></div>';
+}
+
+function doLogout(){
+  setOnline(false);
+  if(msgListenerRef){msgListenerRef.off('value');msgListenerRef=null;}
+  db.ref('users').off();
+  me=null; openChatId=null;
+  document.getElementById('pgMain').className='pg';
+  document.getElementById('pgChat').className='pg';
+  document.getElementById('pgAuth').className='pg show';
+  document.getElementById('lUser').value='';
+  document.getElementById('lPass').value='';
+  swTab('login');
+  toast('Вы вышли из аккаунта');
+}
+
+// Загружаем Firebase и инициализируем ПОСЛЕ загрузки скриптов
+function initFirebase(){
+  try {
+    firebase.initializeApp({
+      apiKey: "AIzaSyCPHgIWAxT-ajzu1W47h81sR7kvltXwNUM",
+      authDomain: "fungo-chat.firebaseapp.com",
+      databaseURL: "https://fungo-chat-default-rtdb.firebaseio.com",
+      projectId: "fungo-chat",
+      storageBucket: "fungo-chat.firebasestorage.app",
+      messagingSenderId: "430211464961",
+      appId: "1:430211464961:web:87a45efadee147f916e500"
+    });
+    db = firebase.database();
+    console.log('Firebase готов!');
+  } catch(e) {
+    console.error('Firebase ошибка:', e);
+    toast('Ошибка Firebase: ' + e.message);
+  }
+}
+</script>
+
+<!-- Firebase загружается последним, потом вызывает initFirebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" onload="loadDB()"></script>
+<script>
+function loadDB(){
+  var s=document.createElement('script');
+  s.src='https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
+  s.onload=function(){ initFirebase(); };
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
